@@ -8,3 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+.env
+.env.*
+!.env.example
+credentials*.json
+client_secret*.json
+token*.json
+.claude/settings.local.json
