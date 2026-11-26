@@ -1,12 +1,7 @@
 {
   "permissions": {
     "defaultMode": "default",
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(!.env.example)",
-      "Read(./secrets/**)"
-    ],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)"],
     "ask": ["Bash(gcloud *)", "Bash(git push *)"]
   }
 }
