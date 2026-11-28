@@ -28,6 +28,8 @@ dev = [
 [tool.ruff]
 line-length = 300
 target-version = "py312"
+extend-exclude = [".claude"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

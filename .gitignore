@@ -1,17 +1,54 @@
-# Python-generated files
+# ── Python ──────────────────────────────────────────────
 __pycache__/
 *.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
+.pytest_cache/
 
-# Virtual environments
-.venv
+# ── Entornos virtuales ──────────────────────────────────
+.venv/
+
+# ── Secretos y credenciales ─────────────────────────────
 .env
 .env.*
 !.env.example
 credentials*.json
 client_secret*.json
 token*.json
+
+# ── Ejecutables y scripts de comandos ───────────────────
+*.exe
+*.cmd
+
+# ── Archivos multimedia pesados ─────────────────────────
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv
+
+# ── Editor (VSCode) ─────────────────────────────────────
+# Incluye tareas locales, p. ej. la auto-start del DevTools MCP
+.vscode/
+*.code-workspace
+
+# ── Archivos locales / salidas ──────────────────────────
+local/
+local_output_*/
+
+# ── Claude / Codex ──────────────────────────────────────
 .claude/settings.local.json
+.codex
+# Logs de runtime del bridge Chrome DevTools MCP (salida del proxy, no código)
+.claude/scripts/devtools-mcp/logs/
+
+# Skill clarity: una reinstalación copia la web, evals y samples del upstream;
+# solo se usan estos archivos
+.claude/skills/clarity/*
+!.claude/skills/clarity/SKILL.md
+!.claude/skills/clarity/LICENSE
+!.claude/skills/clarity/references/
+!.claude/skills/clarity/scripts/

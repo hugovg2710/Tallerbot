@@ -1,0 +1,83 @@
+# TallerBot
+Sistema de reserva de citas para un taller mecánico ficticio (Taller Norte).
+Los clientes escriben por Telegram; un LLM clasifica el mensaje (tipo y
+urgencia) y, si piden cita, el sistema ofrece huecos de la agenda del
+mecánico y la cita queda confirmada cuando el cliente elige uno. El mecánico
+gestiona la agenda y escribe a los clientes desde Telegram.
+Proyecto de aprendizaje y portfolio. Plan: docs/plan-tallerbot.pdf.
+Guía de la fase en curso: docs/guias/.
+
+## Por dónde empezar
+- Lee este fichero y la guía de la fase en curso (docs/guias/) antes de
+ trabajar. Al retomar un trabajo, lee primero el cambio OpenSpec activo y su
+ tasks.md. No cargues el resto de guías salvo que las dependencias lo exijan.
+- Si algo no está claro, revisa antes el código y la conversación; si la duda
+ persiste, pregunta. No inventes requisitos ni hagas cambios más allá de lo
+ pedido.
+
+## Stack
+- Python 3.12, uv, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, psycopg 3
+- PostgreSQL 16 (btree_gist; pgvector desde la fase 3)
+- Telegram Bot API por webhook, con httpx
+- Gemini detrás de una interfaz de proveedor propia; LangGraph desde la fase 2
+- pytest, Ruff, GitHub Actions; Google Cloud (Cloud Run, Cloud SQL, Secret Manager)
+
+## Comandos
+- Instalar dependencias: uv sync
+- Tests: uv run pytest
+- Lint y formato: uv run ruff check . && uv run ruff format --check .
+- Entorno local: docker compose up -d
+- Migraciones: uv run alembic upgrade head
+- Bot en local (sondeo): uv run python -m tallerbot.channels.telegram.polling
+- Evals: uv run python -m evals.run
+
+## Arquitectura (no negociable)
+- Capas: api/ y channels/ -> services/ -> repositories/. domain/ y
+ scheduling/ no dependen de infraestructura.
+- Toda entrada externa (webhooks, LLM, ficheros) se valida con Pydantic.
+- El LLM solo interpreta: tipo de mensaje, urgencia y datos extraídos.
+ Huecos, ventanas por urgencia, reservas y permisos son código determinista.
+- Una cita solo se crea o cambia por una acción explícita del cliente (botón)
+ o del mecánico, validada en el servidor: oferta vigente, del mismo chat,
+ hueco libre. Ninguna herramienta del modelo crea citas.
+- La agenda vive en PostgreSQL; una restricción de exclusión impide solapes.
+ Las reservas son idempotentes.
+- Las reglas de peligro son deterministas, se ejecutan antes del modelo y
+ solo pueden subir la urgencia.
+- Todo cambio de una cita notifica a la otra parte.
+- Fechas siempre con zona horaria (timestamptz); zona del taller Europe/Madrid.
+- Los comandos del mecánico solo se aceptan desde chats autorizados.
+- Secretos solo en variables de entorno o Secret Manager. Nunca en código,
+ logs, tests ni commits. No leas ni modifiques .env (mantén .env.example con
+ los nombres de las variables, sin valores). Solo datos sintéticos.
+
+## Forma de trabajo
+- Todo cambio no trivial pasa por OpenSpec: /opsx:propose -> /clarificar ->
+ /opsx:apply -> /cerrar-cambio -> /opsx:archive.
+- Antes de proponer un cambio, hazme preguntas sobre lo que no esté claro.
+ No decidas por mí lo que me hayas preguntado.
+- En tasks.md cada tarea está marcada [yo] o [agente].
+ - [agente]: impleméntala.
+ - [yo]: NO la implementes. Deja un TODO(human) con el contrato (firma,
+ tipos, casos que debe cubrir) y revisa después lo que escriba el humano.
+- Cada requisito tiene un test (si es determinista) o un caso en evals/
+ (si depende del modelo). Indica cuál en la descripción del cambio.
+- Cambios pequeños. No añadas dependencias sin preguntar.
+- Si un cambio añade, quita o sustituye un modelo o proveedor de IA, o cambia
+ su propósito, actualiza su documentación en el mismo cambio.
+- La documentación afectada por un cambio se actualiza en ese mismo cambio:
+ guías, enlaces y specs, eliminando lo que quede obsoleto. No dupliques datos
+ que cambian con frecuencia. El estado temporal de la tarea va en tasks.md,
+ no en las guías.
+- Elimina los scripts auxiliares y parches desechables al terminar.
+ local_output_* y los JSON de sesión generados no se versionan.
+- Antes de dar algo por terminado: tests, Ruff y evals en verde. Indica qué
+ se comprobó y qué queda incierto.
+
+## Estilo
+- Código, identificadores y commits en inglés (Conventional Commits).
+- Specs y documentación interna en español; textos para el cliente en español.
+- Responde en español por defecto.
+- Type hints en todas las funciones públicas. Docstrings breves.
+- Al explicar Python, relaciónalo con su equivalente en PHP cuando ayude y
+ explica el porqué de la decisión, no solo el código.
