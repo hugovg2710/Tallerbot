@@ -51,8 +51,7 @@ The [Addy Osmani engineering suite](https://github.com/addyosmani/agent-skills) 
 | Retiring a service, endpoint, field, prompt or model | `deprecation-and-migration` |
 | Recording a decision or updating guides | `documentation-and-adrs`, with the [documentation convention](../../docs/documentation.md) owning placement |
 | Working code that is harder to read than it needs to be | `code-simplification` |
-| Reviewing a diff before a PR or merge | `code-review-and-quality`, inside `blink-pre-pr-review` for a service, whose reviewer follows the [adversarial review](../../docs/adversarial-review.md) protocol |
-| A finished OpenSpec proposal, before presenting it | The [adversarial review](../../docs/adversarial-review.md) protocol, offered to the developer with a recommendation, as the [OpenSpec workflow](../../docs/openspec-workflow.md#scope-and-phases) says |
+| Reviewing a diff before a PR or merge | `code-review-and-quality` |
 | `cloudbuild_*.yaml`, deployment scripts or other automation | `ci-cd-and-automation` |
 | A production deploy, staged rollout or rollback plan | `shipping-and-launch` |
 | Branching, conflicts or splitting work into commits | `git-workflow-and-versioning` |

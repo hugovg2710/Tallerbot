@@ -11,7 +11,7 @@ Usa esta convención al crear o revisar documentación, al cambiar las instrucci
 | `README.md` | Introducción para personas y arranque rápido, con un enlace a las guías |
 | `docs/README.md`, cuando haya varias guías | Índice completo de las guías mantenidas, organizado por tarea y por responsabilidad de cada guía |
 | `docs/guias/` | Guías técnicas vigentes (arquitectura, contratos, desarrollo, despliegue, operación) y las guías de fase del plan de aprendizaje |
-| `docs/plan-tallerbot.pdf` | El plan de aprendizaje y sus fases; no es una fuente técnica del sistema |
+| `docs/guias/plan-tallerbot.pdf` | El plan de aprendizaje y sus fases; no es una fuente técnica del sistema |
 | `docs/decisiones.md` | Decisiones con consecuencias, con su motivo breve, su fecha y las condiciones para reconsiderarlas |
 | OpenSpec | Requisitos vigentes en las specs principales; propuesta, diseño y tareas en el cambio correspondiente |
 | Cambio activo o checkpoint de sesión | Trabajo sin terminar, hallazgos provisionales y la siguiente acción para retomar |
