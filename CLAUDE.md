@@ -4,7 +4,7 @@ Los clientes escriben por Telegram; un LLM clasifica el mensaje (tipo y
 urgencia) y, si piden cita, el sistema ofrece huecos de la agenda del
 mecánico y la cita queda confirmada cuando el cliente elige uno. El mecánico
 gestiona la agenda y escribe a los clientes desde Telegram.
-Proyecto de aprendizaje y portfolio. Plan: docs/plan-tallerbot.pdf.
+Proyecto de aprendizaje y portfolio. Plan: docs/guias/plan-tallerbot.pdf.
 Guía de la fase en curso: docs/guias/.
 
 ## Por dónde empezar
@@ -56,10 +56,11 @@ Guía de la fase en curso: docs/guias/.
  /opsx:apply -> /cerrar-cambio -> /opsx:archive.
 - Antes de proponer un cambio, hazme preguntas sobre lo que no esté claro.
  No decidas por mí lo que me hayas preguntado.
-- En tasks.md cada tarea está marcada [yo] o [agente].
- - [agente]: impleméntala.
- - [yo]: NO la implementes. Deja un TODO(human) con el contrato (firma,
- tipos, casos que debe cubrir) y revisa después lo que escriba el humano.
+- El agente escribe siempre el código (también los tests). El objetivo del
+ usuario es entender y validar, no escribirlo. Por eso, tras cada pieza:
+ explica qué hace y por qué se decidió así, señala qué debe revisar el
+ usuario y, si ayuda, hazle una pregunta de comprobación. No dejes
+ TODO(human) ni tareas pendientes para el usuario.
 - Cada requisito tiene un test (si es determinista) o un caso en evals/
  (si depende del modelo). Indica cuál en la descripción del cambio.
 - Cambios pequeños. No añadas dependencias sin preguntar.
@@ -77,7 +78,7 @@ Guía de la fase en curso: docs/guias/.
 ## Estilo
 - Código, identificadores y commits en inglés (Conventional Commits).
 - Specs y documentación interna en español; textos para el cliente en español.
-- Responde en español por defecto.
+- Responde siempre en español.
 - Type hints en todas las funciones públicas. Docstrings breves.
-- Al explicar Python, relaciónalo con su equivalente en PHP cuando ayude y
+- Al explicar Python, céntrate en Python (sin comparaciones con PHP) y
  explica el porqué de la decisión, no solo el código.
