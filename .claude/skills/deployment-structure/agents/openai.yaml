@@ -1,0 +1,10 @@
+interface:
+  display_name: "Deployment Structure"
+  short_description: "Standard Cloud Run deployment structure for GCP services"
+  icon_small: "./assets/blink.png"
+  icon_large: "./assets/blink.png"
+  brand_color: "#2563EB"
+  default_prompt: "Help me create the standard deployment structure for this GCP Cloud Run service"
+
+policy:
+  allow_implicit_invocation: true

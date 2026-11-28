@@ -1,0 +1,1 @@
+**[CLAUDE.md](CLAUDE.md), en esta carpeta, es la única fuente de referencia. Léelo antes de trabajar aquí. Este archivo no contiene reglas propias.**
