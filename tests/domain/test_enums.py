@@ -30,7 +30,7 @@ EXPECTED_VALUES = {
         "other",
     },
     Urgency: {"low", "medium", "high", "critical"},
-    ServiceType: {"oil_change", "maintenance", "brakes", "tyres", "diagnosis", "electrical", "air_conditioning", "pre_itv", "other"},
+    ServiceType: {"oil_change", "maintenance", "brakes", "tyres", "diagnosis", "electrical", "air_conditioning", "spark_plugs", "suspension", "wheel_alignment", "pre_itv", "other"},
     AppointmentStatus: {"confirmed", "cancelled"},
 }
 

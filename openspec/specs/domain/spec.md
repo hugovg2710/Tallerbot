@@ -44,11 +44,11 @@ El sistema SHALL reconocer exactamente estas urgencias: `low`, `medium`, `high` 
 - **THEN** se produce un error de validación
 
 ### Requirement: Tipos de servicio cerrados
-El sistema SHALL reconocer exactamente estos tipos de servicio: `oil_change`, `maintenance`, `brakes`, `tyres`, `diagnosis`, `electrical`, `air_conditioning`, `pre_itv` y `other`. Cualquier otro valor MUST rechazarse.
+El sistema SHALL reconocer exactamente estos tipos de servicio: `oil_change`, `maintenance`, `brakes`, `tyres`, `diagnosis`, `electrical`, `air_conditioning`, `spark_plugs`, `suspension`, `wheel_alignment`, `pre_itv` y `other`. Cualquier otro valor MUST rechazarse.
 
 #### Scenario: Lista completa
 - **WHEN** se enumeran los tipos de servicio
-- **THEN** son exactamente los nueve valores indicados
+- **THEN** son exactamente los doce valores indicados
 
 #### Scenario: Valor desconocido
 - **WHEN** se construye un tipo de servicio a partir del texto `painting`
@@ -126,22 +126,30 @@ El sistema SHALL devolver, dadas dos urgencias, la que tiene mayor posición en 
 - **THEN** cada resultado es la urgencia de mayor posición del par
 
 ### Requirement: Catálogo de servicios completo
-El sistema SHALL tener una entrada de catálogo para cada tipo de servicio, con su nombre en español y su duración estimada, según el anexo A.3 de la guía de la fase 1: `oil_change` «Cambio de aceite y filtro» 60 min, `maintenance` «Revisión periódica» 120, `brakes` «Frenos» 90, `tyres` «Neumáticos» 60, `diagnosis` «Diagnóstico» 60, `electrical` «Electricidad y batería» 90, `air_conditioning` «Aire acondicionado» 60, `pre_itv` «Revisión previa a la ITV» 60 y `other` «Otros» 60.
+El sistema SHALL tener una entrada de catálogo para cada tipo de servicio, con su nombre en español. Todos los servicios, salvo `other`, SHALL tener una duración estimada fija. `other` agrupa los trabajos que no están en el catálogo: no tiene duración y la decide el mecánico al proponer la cita.
 
 #### Scenario: Ningún servicio sin entrada
 - **WHEN** se busca en el catálogo cada tipo de servicio existente
-- **THEN** todos tienen una entrada con nombre y duración
+- **THEN** todos tienen una entrada con nombre
+
+#### Scenario: Solo «otros» sin duración
+- **WHEN** se buscan las entradas del catálogo sin duración
+- **THEN** la única es la de `other`
 
 #### Scenario: Valores de referencia
-- **WHEN** se compara cada entrada del catálogo con la tabla de referencia de los nueve servicios
-- **THEN** el nombre y la duración de cada servicio coinciden con los de la tabla
+- **WHEN** se compara cada entrada del catálogo con la tabla de referencia
+- **THEN** coinciden el nombre y la duración: `oil_change` «Cambio de aceite y filtro» 60 min, `maintenance` «Revisión periódica» 120, `brakes` «Frenos» 90, `tyres` «Neumáticos» 60, `diagnosis` «Diagnóstico» 60, `electrical` «Electricidad y batería» 90, `air_conditioning` «Aire acondicionado» 60, `spark_plugs` «Bujías y encendido» 60, `suspension` «Suspensión y amortiguadores» 120, `wheel_alignment` «Alineación y equilibrado» 60, `pre_itv` «Revisión previa a la ITV» 60 y `other` «Otros» sin duración
 
 #### Scenario: Ejemplo
 - **WHEN** se consulta la entrada de `brakes`
 - **THEN** su nombre es «Frenos» y su duración es de 90 minutos
 
+#### Scenario: Otros sin duración
+- **WHEN** se consulta la entrada de `other`
+- **THEN** su nombre es «Otros» y no tiene duración
+
 ### Requirement: Duración válida de un servicio
-La duración de una entrada del catálogo MUST ser mayor que cero y múltiplo de 30 minutos. Una entrada que no lo cumpla MUST rechazarse.
+Cuando una entrada del catálogo tiene duración, esta MUST ser mayor que cero y múltiplo de 30 minutos, y una entrada que no lo cumpla MUST rechazarse. Una entrada MAY no tener duración, que es el caso de `other`.
 
 #### Scenario: Duración que no es múltiplo de 30
 - **WHEN** se crea una entrada de catálogo con una duración de 45 minutos
@@ -150,6 +158,10 @@ La duración de una entrada del catálogo MUST ser mayor que cero y múltiplo de
 #### Scenario: Duración cero
 - **WHEN** se crea una entrada de catálogo con una duración de 0 minutos
 - **THEN** se produce un error de validación
+
+#### Scenario: Entrada sin duración
+- **WHEN** se crea una entrada de catálogo con nombre y sin duración
+- **THEN** se crea correctamente y su duración queda vacía
 
 ### Requirement: Hueco con hora de inicio y duración
 Un hueco de tiempo SHALL tener una hora de inicio con zona horaria y una duración estimada mayor que cero. Un inicio sin zona horaria o una duración cero o negativa MUST rechazarse.

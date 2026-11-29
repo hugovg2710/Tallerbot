@@ -68,6 +68,9 @@ class ServiceType(_TolerantStrEnum):
     DIAGNOSIS = "diagnosis"
     ELECTRICAL = "electrical"
     AIR_CONDITIONING = "air_conditioning"
+    SPARK_PLUGS = "spark_plugs"
+    SUSPENSION = "suspension"
+    WHEEL_ALIGNMENT = "wheel_alignment"
     PRE_ITV = "pre_itv"
     OTHER = "other"
 
