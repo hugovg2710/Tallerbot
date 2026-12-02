@@ -32,7 +32,7 @@ Para cambiar el esquema, edita `src/tallerbot/db/models.py` y genera un borrador
 uv run --env-file .env alembic revision --autogenerate -m "descripción"
 ```
 
-El borrador se lee línea a línea antes de aplicarlo. Alembic no crea extensiones y escribe `%%` donde un `CHECK` lleva `%`; hay que corregirlo a mano. `test_migrations.py` exige que la base migrada sea equivalente a `sql/schema_draft.sql`, así que un cambio de esquema se hace en los dos sitios. Al cambiar el SQL, ejecuta también `sql/checks.sql` (el comando está en su cabecera): no está en el CI.
+El borrador se lee línea a línea antes de aplicarlo. Alembic no crea extensiones y escribe `%%` donde un `CHECK` lleva `%`; hay que corregirlo a mano. `test_migrations.py` exige que la base migrada y los modelos sean equivalentes a `sql/schema_draft.sql`, así que un cambio de esquema se hace en los tres sitios: modelos, migración y SQL. Al cambiar el SQL, ejecuta también `sql/checks.sql` (el comando está en su cabecera): no está en el CI.
 
 `alembic downgrade base` borra todas las tablas con sus datos.
 
@@ -44,7 +44,7 @@ uv run --env-file .env python data/synthetic/seed.py
 
 Crea el taller ficticio y unas 30 citas en los 14 días siguientes a hoy, o a `--reference-date AAAA-MM-DD`. Se puede repetir: sustituye las citas y los bloqueos marcados con `seed:` y no toca los demás. **Restablece el horario semanal del mecánico**, así que se pierden los tramos editados a mano. Solo funciona contra un servidor local. El proxy de Cloud SQL también parece local: no la ejecutes con él abierto.
 
-Los festivos salen de la librería `holidays` (Castilla y León) y de los dos locales de León, que están escritos en el código y pueden cambiar cada año.
+Los festivos salen de la librería `holidays` (Castilla y León) y de los dos locales de León, que están escritos en el código y pueden cambiar cada año. Los datos de la librería están contrastados con fuentes oficiales solo hasta 2026 (versión 0.110).
 
 ## Tests
 

@@ -7,7 +7,7 @@ from pydantic import SecretStr, TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import Range
 
-from data.synthetic.seed import MARK, run, seed
+from data.synthetic.seed import MARK, closures_for, run, seed
 from tallerbot.db.config import DatabaseSettings
 from tallerbot.db.errors import ConfigurationError
 from tallerbot.db.models import AgendaBlock, Appointment, Base, Customer, Mechanic, ServiceTypeRow, Vehicle, WorkingHours, WorkshopClosure
@@ -61,11 +61,11 @@ async def test_seed_creates_the_whole_workshop(session) -> None:
     assert 25 <= len(await window_appointments(session)) <= 35
 
 
-@pytest.mark.parametrize("reference", [REFERENCE, date(2026, 12, 24)], ids=["december", "across-new-year"])
-async def test_appointments_fall_on_working_days_and_hours(session, reference) -> None:
+@pytest.mark.parametrize(("reference", "holiday"), [(REFERENCE, date(2026, 12, 8)), (date(2026, 12, 24), date(2027, 1, 1))], ids=["december", "across-new-year"])
+async def test_appointments_fall_on_working_days_and_hours(session, reference, holiday) -> None:
     await seed(session, reference)
     closed = set(await session.scalars(select(WorkshopClosure.day)))
-    assert reference.year in {day.year for day in closed}
+    assert holiday in closed
     appointments = await window_appointments(session)
     assert appointments
     for appointment in appointments:
@@ -89,7 +89,13 @@ async def test_formats_are_valid_plates_and_fictitious_contacts(session) -> None
 async def test_closures_follow_the_year_of_the_reference_date(session, year) -> None:
     await seed(session, date(year, 5, 4))
     closed = set(await session.scalars(select(WorkshopClosure.day)))
-    assert {date(year, 1, 1), date(year, 6, 24), date(year, 10, 5), date(year, 12, 25)} <= closed
+    # 23 April is the regional holiday: it proves that the calendar is the one of Castilla y León.
+    assert {date(year, 1, 1), date(year, 4, 23), date(year, 6, 24), date(year, 10, 5), date(year, 12, 25)} <= closed
+
+
+def test_holiday_on_sunday_moves_to_monday() -> None:
+    assert date(2033, 12, 25).weekday() == 6
+    assert date(2033, 12, 26) in closures_for({2033})
 
 
 @pytest.mark.parametrize(("day", "real_hours"), [(date(2027, 3, 28), 1), (date(2027, 10, 31), 3)])
@@ -131,7 +137,9 @@ async def test_another_date_replaces_only_the_seeded_rows(session, workshop) -> 
     await seed(session, REFERENCE)
     later = REFERENCE + timedelta(days=7)
     await seed(session, later)
-    assert all(a.period.lower.astimezone(MADRID).date() > later for a in await window_appointments(session))
+    replaced = await window_appointments(session)
+    assert replaced
+    assert all(a.period.lower.astimezone(MADRID).date() > later for a in replaced)
     assert await session.scalar(select(Appointment.id).where(Appointment.idempotency_key == "offer-1:slot-0")) == real.id
     assert await session.scalar(select(AgendaBlock.id).where(AgendaBlock.reason == "Médico")) == real_block.id
 
@@ -145,7 +153,9 @@ async def test_slot_taken_by_a_real_appointment_is_respected(session) -> None:
     real_id, period = real.id, real.period
     await seed(session, REFERENCE)
     assert await session.scalar(select(Appointment.period).where(Appointment.id == real_id)) == period
-    assert not any(a.period.overlaps(period) for a in await window_appointments(session))
+    seeded = await window_appointments(session)
+    assert seeded
+    assert not any(a.period.overlaps(period) for a in seeded)
 
 
 async def test_weekly_hours_edited_by_hand_are_reset(session) -> None:

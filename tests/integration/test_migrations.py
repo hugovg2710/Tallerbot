@@ -1,14 +1,17 @@
 """The migrations, on their own database so a failure cannot break the other tests."""
 
 from collections.abc import Iterator
+from contextlib import contextmanager
 from uuid import uuid4
 
 import psycopg
 import pytest
 from database_support import ROOT, alembic, connect, with_database
 from psycopg import sql
+from sqlalchemy import create_engine, text
 
 from tallerbot.db.config import DatabaseSettings
+from tallerbot.db.models import Base
 
 TABLES = {
     "mechanics",
@@ -46,19 +49,37 @@ def app_tables(settings: DatabaseSettings) -> set[str]:
         return {name for (name,) in rows(connection, "SELECT tablename FROM pg_tables WHERE schemaname = 'public'")} - {"alembic_version"}
 
 
-@pytest.fixture
-def reference_database(test_settings: DatabaseSettings) -> Iterator[DatabaseSettings]:
-    """A temporary database built from sql/schema_draft.sql, always dropped at the end."""
+@contextmanager
+def temporary_database(test_settings: DatabaseSettings) -> Iterator[DatabaseSettings]:
+    """An empty database with a unique name, always dropped at the end."""
     name = f"tallerbot_test_ref_{uuid4().hex[:12]}"
-    settings = with_database(test_settings, name)
     with connect(test_settings) as admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
         try:
-            with connect(settings) as connection:
-                connection.execute((ROOT / "sql" / "schema_draft.sql").read_text(encoding="utf-8"))
-            yield settings
+            yield with_database(test_settings, name)
         finally:
             admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
+
+
+@pytest.fixture
+def reference_database(test_settings: DatabaseSettings) -> Iterator[DatabaseSettings]:
+    """Built from sql/schema_draft.sql."""
+    with temporary_database(test_settings) as settings:
+        with connect(settings) as connection:
+            connection.execute((ROOT / "sql" / "schema_draft.sql").read_text(encoding="utf-8"))
+        yield settings
+
+
+@pytest.fixture
+def models_database(test_settings: DatabaseSettings) -> Iterator[DatabaseSettings]:
+    """Built from the ORM models, without migrations."""
+    with temporary_database(test_settings) as settings:
+        engine = create_engine(settings.url.get_secret_value())
+        with engine.begin() as connection:
+            connection.execute(text("CREATE EXTENSION btree_gist"))
+            Base.metadata.create_all(connection)
+        engine.dispose()
+        yield settings
 
 
 def test_upgrade_creates_the_tables_and_the_exclusion(empty_database) -> None:
@@ -84,3 +105,10 @@ def test_migrated_schema_is_equivalent_to_the_reference_sql(empty_database, refe
         expected = rows(reference, query)
         assert expected, "the reference database is empty"
         assert rows(migrated, query) == expected
+
+
+@pytest.mark.parametrize("query", [COLUMNS, CONSTRAINTS], ids=["columns", "constraints"])
+def test_orm_models_are_equivalent_to_the_reference_sql(models_database, reference_database, query) -> None:
+    # The migration is a snapshot: without this test, a change made only in the models would go unnoticed.
+    with connect(models_database) as models, connect(reference_database) as reference:
+        assert rows(models, query) == rows(reference, query)

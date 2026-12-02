@@ -37,7 +37,7 @@ Todos son deterministas y se cubren con tests; ninguno necesita `evals/`.
 | Requisito | Test |
 | --- | --- |
 | `persistence`: Esquema creado por migraciones | `tests/integration/test_migrations.py` (base propia) |
-| `persistence`: Garantías del esquema en la base migrada | `tests/integration/test_migrations.py` (equivalencia con `sql/schema_draft.sql`) y `tests/integration/test_constraints.py` (solapes) |
+| `persistence`: Garantías del esquema en la base migrada | `tests/integration/test_migrations.py` (equivalencia de la migración y de los modelos con `sql/schema_draft.sql`) y `tests/integration/test_constraints.py` (solapes) |
 | `persistence`: Configuración de la conexión | `tests/db/test_config.py` |
 | `persistence`: Periodos ocupados desde la aplicación | `tests/integration/test_repositories.py` |
 | `persistence`: Próximas citas de un cliente desde la aplicación | `tests/integration/test_repositories.py` |
@@ -53,11 +53,11 @@ Todos son deterministas y se cubren con tests; ninguno necesita `evals/`.
 | `domain`: Cita próxima | `tests/domain/test_agenda_models.py` |
 | `domain`: Periodo ocupado y cita próxima inmutables | `tests/domain/test_agenda_models.py` |
 
-Se comprueban una vez a mano, sin requisito ni test propio, porque vigilan herramientas de desarrollo y no el producto: el aislamiento entre tests, que los tests de integración fallen sin PostgreSQL y la configuración de `.mcp.json`.
+Se comprueban una vez a mano, sin requisito ni test propio, porque vigilan herramientas de desarrollo y no el producto: que los tests de integración fallen sin PostgreSQL y la configuración de `.mcp.json`.
 
 ## Impact
 
-- Código nuevo: `src/tallerbot/db/`, `src/tallerbot/repositories/`, dos modelos en `src/tallerbot/domain/`, `migrations/`, `alembic.ini`, `data/synthetic/seed.py`, `tests/integration/`, `tests/db/`, `infra/initdb/`, `.mcp.json`, `.env.example`. `.github/workflows/ci.yml` gana un servicio PostgreSQL. `sql/schema_draft.sql` se conserva como referencia y como oráculo de los tests.
+- Código nuevo: `src/tallerbot/db/`, `src/tallerbot/repositories/`, dos modelos en `src/tallerbot/domain/`, `migrations/`, `alembic.ini`, `data/synthetic/seed.py`, `tests/integration/`, `tests/db/`, `tests/support/`, `infra/initdb/`, `.mcp.json`, `.env.example`. `.github/workflows/ci.yml` gana un servicio PostgreSQL. `sql/schema_draft.sql` se conserva como referencia y como oráculo de los tests.
 - Dependencias nuevas (aprobadas por el usuario): `sqlalchemy[asyncio]` (incluye `greenlet`), `alembic`, `psycopg[binary]`, `holidays` y, para los tests asíncronos, `pytest-asyncio`.
 - Entorno: hace falta Docker (integración de Docker Desktop en WSL) para PostgreSQL 16.
 - Los comandos de terminal los ejecuta el usuario; el agente escribe el código.

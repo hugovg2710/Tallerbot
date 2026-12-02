@@ -26,7 +26,7 @@ Cubre, junto con la tarea 5.5, el requisito «Garantías del esquema en la base 
 
 - [x] 4.1 Crear `db/base.py` (con `type_annotation_map` para `text` y `timestamptz`) y los modelos de agenda: `mechanics`, `working_hours`, `workshop_closures` y `agenda_blocks`, con los nombres y `CHECK` del SQL. Verificar importando el módulo y con Ruff.
 - [x] 4.2 Añadir `service_types`, `customers` y `vehicles`, con las listas cerradas construidas desde los enums del dominio. Verificar importando el módulo y con Ruff.
-- [x] 4.3 Añadir `appointments` (con la exclusión y el `CHECK` de periodo), `booking_offers`, `messages` e `inbound_events`. Verificar que `Base.metadata` tiene exactamente las 11 tablas; la comprobación completa es el test de equivalencia (5.5).
+- [x] 4.3 Añadir `appointments` (con la exclusión y el `CHECK` de periodo), `booking_offers`, `messages` e `inbound_events`. Verificar que `Base.metadata` tiene exactamente las 11 tablas; la comprobación completa es el test de equivalencia de los modelos, añadido en 11.1.
 
 ## 5. Alembic, migración y base de pruebas
 
@@ -66,14 +66,20 @@ Cubre el requisito «Acceso de solo lectura para desarrollo».
 
 ## 9. CI y documentación
 
-- [ ] 9.1 Añadir a `.github/workflows/ci.yml` el servicio `postgres:16` con comprobación de salud, la creación de las bases de pruebas y `TALLERBOT_TEST_DATABASE_URL`; verificar en el CI de una rama que `pytest` ejecuta los tests de integración y pasa.
-- [ ] 9.2 Crear `docs/guias/desarrollo.md` (base local, bases de pruebas, migraciones, semilla, tests de integración, rol de solo lectura, MCP) y enlazarla desde `docs/README.md`; actualizar la sección Comandos de `CLAUDE.md` si algún comando cambia. Verificar ejecutando cada comando documentado tal como está escrito.
+- [x] 9.1 Añadir a `.github/workflows/ci.yml` el servicio `postgres:16` con comprobación de salud, la creación de las bases de pruebas y `TALLERBOT_TEST_DATABASE_URL`; verificar en el CI de una rama que `pytest` ejecuta los tests de integración y pasa.
+- [x] 9.2 Crear `docs/guias/desarrollo.md` (base local, bases de pruebas, migraciones, semilla, tests de integración, rol de solo lectura, MCP) y enlazarla desde `docs/README.md`; actualizar la sección Comandos de `CLAUDE.md` si algún comando cambia. Verificar ejecutando cada comando documentado tal como está escrito. Resultado (2026-12-02): ejecutados todos, con `docker.exe` en lugar de `docker`, salvo `docker run` (el contenedor `tb-pg` ya existía) y `sql/checks.sql` (no se ha cambiado el SQL de referencia).
 
 ## 10. Comprobación final
 
 - [x] 10.1 Ejecutar `uv run ruff check . && uv run ruff format --check .` y `uv run pytest` completos en verde.
 - [x] 10.2 En una base local limpia: `uv run alembic downgrade base && uv run alembic upgrade head`, ejecutar la semilla dos veces y comprobar con `psql` que los recuentos por tabla no cambian en la segunda.
 - [x] 10.3 Eliminar cualquier script auxiliar desechable, comprobar que `git status` no incluye `.env` ni salidas locales, y ejecutar `openspec validate orm-migrations --strict`.
+
+## 11. Correcciones de la revisión (`/cerrar-cambio`)
+
+- [x] 11.1 Añadir a `test_migrations.py` la equivalencia entre los modelos ORM y `sql/schema_draft.sql`. Verificar que pasa y que falla si se altera un `CHECK` solo en `models.py` (comprobarlo una vez).
+- [x] 11.2 Alinear la spec de cierres con el código (domingos y años de la ventana) y reforzar los tests de la semilla y de los repositorios: cruce de año, festivo autonómico, domingo, id de la cita y comprobaciones que podían pasar sin datos. Verificar con `pytest`.
+- [x] 11.3 Alinear `design.md`, `proposal.md` y `docs/guias/desarrollo.md` con lo implementado. Verificar con `openspec validate orm-migrations --strict`.
 
 ## Workflow follow-up
 

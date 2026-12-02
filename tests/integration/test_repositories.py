@@ -108,10 +108,11 @@ async def test_busy_periods_of_an_unknown_mechanic_is_empty(session) -> None:
 
 
 async def test_upcoming_returns_only_future_confirmed_appointments(session, workshop) -> None:
+    later, starting_now = workshop.appointment(at(16), at(17)), workshop.appointment(at(12), at(13))
     session.add_all(
         [
-            workshop.appointment(at(16), at(17)),
-            workshop.appointment(at(12), at(13)),  # starts exactly now: included
+            later,
+            starting_now,
             workshop.appointment(at(9), at(10)),  # past
             workshop.appointment(at(17), at(18), status="cancelled"),
             workshop.appointment(at(18), at(19), customer_id=workshop.other_customer_id),
@@ -119,7 +120,7 @@ async def test_upcoming_returns_only_future_confirmed_appointments(session, work
     )
     await session.flush()
     upcoming = await AppointmentRepository(session).upcoming_for_customer(workshop.customer_id, at(12))
-    assert [(a.start, a.end, a.service_name) for a in upcoming] == [(at(12), at(13), "Frenos"), (at(16), at(17), "Frenos")]
+    assert [(a.appointment_id, a.start, a.end, a.service_name) for a in upcoming] == [(starting_now.id, at(12), at(13), "Frenos"), (later.id, at(16), at(17), "Frenos")]
 
 
 async def test_upcoming_accepts_workshop_time_without_zone(session, workshop) -> None:

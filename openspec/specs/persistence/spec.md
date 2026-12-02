@@ -1,10 +1,10 @@
-# Spec Delta
+# persistence Specification
 
 ## Purpose
 
 Define cómo la aplicación accede a la base de datos de TallerBot: un esquema que se crea y se deshace con migraciones versionadas, una conexión configurada sin exponer secretos, consultas asíncronas centralizadas, datos sintéticos repetibles de un taller de León y pruebas contra PostgreSQL real.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Esquema creado por migraciones
 Aplicar las migraciones sobre una base de datos vacía de PostgreSQL 16 MUST crear el esquema completo de la capacidad `database`, activando la extensión `btree_gist`. Las migraciones MUST poder deshacerse hasta una base sin tablas de la aplicación y volver a aplicarse. Tras deshacerlas pueden quedar la extensión y el registro de versiones de las migraciones.
@@ -28,6 +28,11 @@ La base de datos creada por las migraciones MUST cumplir todos los requisitos de
 
 #### Scenario: Equivalencia con el esquema de referencia
 - **GIVEN** una base creada por las migraciones y otra creada con el esquema de referencia
+- **WHEN** se comparan sus tablas, columnas y restricciones
+- **THEN** no hay ninguna diferencia
+
+#### Scenario: Equivalencia de los modelos de la aplicación
+- **GIVEN** una base creada a partir de los modelos de la aplicación y otra creada con el esquema de referencia
 - **WHEN** se comparan sus tablas, columnas y restricciones
 - **THEN** no hay ninguna diferencia
 
@@ -138,11 +143,19 @@ Ejecutar la semilla varias veces MUST NOT duplicar ninguna fila. Cada ejecución
 - **THEN** ese tramo desaparece y el horario vuelve a ser de lunes a viernes
 
 ### Requirement: Cierres del taller para cualquier año
-La semilla SHALL registrar como cierres los festivos de Castilla y León de cada año de las citas que genera, más los festivos locales de León (24 de junio y 5 de octubre), calculados según el año de la fecha de referencia.
+La semilla SHALL registrar como cierres los festivos de Castilla y León, más los locales de León (24 de junio y 5 de octubre), de cada año que toca la ventana: el de la fecha de referencia y el del final de los 14 días. Los festivos autonómicos que caen en domingo se registran el lunes siguiente.
 
 #### Scenario: Festivos nacionales en cualquier año
-- **WHEN** se ejecuta la semilla con una fecha de referencia de cualquier año
-- **THEN** el 1 de enero y el 25 de diciembre de ese año son cierres
+- **WHEN** se ejecuta la semilla con una fecha de referencia de un año en el que el 1 de enero y el 25 de diciembre no caen en domingo
+- **THEN** los dos días son cierres, y también el 23 de abril si no cae en domingo
+
+#### Scenario: Festivo en domingo
+- **WHEN** se calculan los cierres de 2033, cuyo 25 de diciembre es domingo
+- **THEN** el lunes 26 de diciembre es cierre
+
+#### Scenario: Ventana que cruza de año
+- **WHEN** se ejecuta la semilla con la fecha de referencia 24 de diciembre de 2026
+- **THEN** el 1 de enero de 2027 es cierre
 
 #### Scenario: Festivos locales de León
 - **WHEN** se ejecuta la semilla
