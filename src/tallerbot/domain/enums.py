@@ -82,6 +82,13 @@ class AppointmentStatus(_TolerantStrEnum):
     CANCELLED = "cancelled"
 
 
+class BusyKind(_TolerantStrEnum):
+    """Why a mechanic is busy: a confirmed appointment or an agenda block."""
+
+    APPOINTMENT = "appointment"
+    BLOCK = "block"
+
+
 URGENCY_RANK: Mapping[Urgency, int] = MappingProxyType(
     {
         Urgency.LOW: 0,
