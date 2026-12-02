@@ -14,7 +14,7 @@ from pydantic import (
     model_validator,
 )
 
-from tallerbot.domain.enums import Channel, Intent, ServiceType, Urgency
+from tallerbot.domain.enums import BusyKind, Channel, Intent, ServiceType, Urgency
 
 
 class TimeSlot(BaseModel):
@@ -124,3 +124,32 @@ class MessageClassification(BaseModel):
         if self.intent is Intent.BOOK_APPOINTMENT and self.service_type is None:
             raise ValueError("service_type es obligatorio al pedir una cita")
         return self
+
+
+class _Period(BaseModel):
+    """Half-open period [start, end) between two instants."""
+
+    model_config = ConfigDict(frozen=True)
+
+    start: AwareDatetime
+    end: AwareDatetime
+
+    @model_validator(mode="after")
+    def _end_after_start(self) -> Self:
+        """Compared in UTC: two datetimes in the same zone are compared by wall clock."""
+        if self.end.astimezone(UTC) <= self.start.astimezone(UTC):
+            raise ValueError("el fin debe ser posterior al inicio")
+        return self
+
+
+class BusyPeriod(_Period):
+    """A stretch of a mechanic's agenda that is taken, and why."""
+
+    kind: BusyKind
+
+
+class UpcomingAppointment(_Period):
+    """A confirmed appointment of a customer, ready to be shown."""
+
+    appointment_id: int
+    service_name: Identifier

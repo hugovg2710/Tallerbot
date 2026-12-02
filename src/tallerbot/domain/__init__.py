@@ -4,6 +4,7 @@ from tallerbot.domain.catalog import SERVICE_CATALOG, ServiceInfo
 from tallerbot.domain.enums import (
     URGENCY_RANK,
     AppointmentStatus,
+    BusyKind,
     Channel,
     Intent,
     ServiceType,
@@ -11,16 +12,20 @@ from tallerbot.domain.enums import (
     max_urgency,
 )
 from tallerbot.domain.models import (
+    BusyPeriod,
     ButtonPress,
     InboundMessage,
     MessageClassification,
     TimeSlot,
+    UpcomingAppointment,
 )
 
 __all__ = [
     "SERVICE_CATALOG",
     "URGENCY_RANK",
     "AppointmentStatus",
+    "BusyKind",
+    "BusyPeriod",
     "ButtonPress",
     "Channel",
     "InboundMessage",
@@ -29,6 +34,7 @@ __all__ = [
     "ServiceInfo",
     "ServiceType",
     "TimeSlot",
+    "UpcomingAppointment",
     "Urgency",
     "max_urgency",
 ]

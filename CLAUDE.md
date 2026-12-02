@@ -24,10 +24,12 @@ Guía de la fase en curso: docs/guias/.
 
 ## Comandos
 - Instalar dependencias: uv sync
-- Tests: uv run pytest
+- Tests (necesitan PostgreSQL): uv run --env-file .env pytest
 - Lint y formato: uv run ruff check . && uv run ruff format --check .
 - Entorno local: docker compose up -d
-- Migraciones: uv run alembic upgrade head
+- Migraciones: uv run --env-file .env alembic upgrade head
+- Datos sintéticos: uv run --env-file .env python data/synthetic/seed.py
+- Base local, semilla, tests y MCP en detalle: docs/guias/desarrollo.md
 - Bot en local (sondeo): uv run python -m tallerbot.channels.telegram.polling
 - Evals: uv run python -m evals.run
 
@@ -56,8 +58,11 @@ Guía de la fase en curso: docs/guias/.
  /opsx:apply -> /cerrar-cambio -> /opsx:archive.
 - Antes de proponer un cambio, hazme preguntas sobre lo que no esté claro.
  No decidas por mí lo que me hayas preguntado.
-- El agente escribe siempre el código (también los tests). El objetivo del
- usuario es entender y validar, no escribirlo. Por eso, tras cada pieza:
+- El agente escribe siempre el código (también los tests, el SQL, las
+ migraciones y la configuración). Esto prevalece sobre las guías: las marcas
+ [yo] o los ejercicios "escribe tú" de docs/guias/ los hace el agente; el
+ usuario los revisa y valida. El objetivo del usuario es entender y validar,
+ no escribirlo. Por eso, tras cada pieza:
  explica qué hace y por qué se decidió así, señala qué debe revisar el
  usuario y, si ayuda, hazle una pregunta de comprobación. No dejes
  TODO(human) ni tareas pendientes para el usuario.

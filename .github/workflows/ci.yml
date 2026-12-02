@@ -9,6 +9,22 @@ jobs:
   checks:
     runs-on: ubuntu-latest
 
+    # Base efímera: se crea y se destruye en cada ejecución. Sus credenciales no son un secreto.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tallerbot
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: tallerbot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tallerbot -d tallerbot_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v5
 
@@ -19,4 +35,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      # Los tests de migración crean ellos mismos las demás bases de pruebas.
       - run: uv run pytest
+        env:
+          TALLERBOT_TEST_DATABASE_URL: postgresql+psycopg://tallerbot:ci-only@localhost:5432/tallerbot_test

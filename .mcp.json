@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "tallerbot-db": {
+      "command": "uv",
+      "args": ["run", "--no-project", "--env-file", ".env.mcp", "npx", "-y", "@toolbox-sdk/server@1.18.0", "--prebuilt=postgres", "--stdio"],
+      "env": {
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5432",
+        "POSTGRES_DATABASE": "tallerbot",
+        "POSTGRES_USER": "tallerbot_ro"
+      }
+    }
+  }
+}

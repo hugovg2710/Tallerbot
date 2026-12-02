@@ -36,7 +36,7 @@ Python 3.12 con uv, FastAPI y Pydantic v2; PostgreSQL 16 con SQLAlchemy 2 y Alem
 
 Está en construcción: la fase 1 es la reserva de punta a punta por Telegram, desplegada en Google Cloud. La conversación de varios turnos, los cambios y anulaciones y la gestión completa de la agenda por el mecánico quedan para la fase 2.
 
-El trabajo se hace con [OpenSpec](https://github.com/Fission-AI/OpenSpec): los requisitos vigentes están en [openspec/specs/](openspec/specs/) y cada cambio en curso en `openspec/changes/`. Aún no hay instrucciones de arranque, porque todavía no hay API ni Docker Compose.
+El trabajo se hace con [OpenSpec](https://github.com/Fission-AI/OpenSpec): los requisitos vigentes están en [openspec/specs/](openspec/specs/) y cada cambio en curso en `openspec/changes/`. Todavía no hay API ni Docker Compose; la base de datos local, las migraciones y los datos sintéticos se preparan con la [guía de desarrollo](docs/guias/desarrollo.md).
 
 ## Documentación
 
