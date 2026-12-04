@@ -17,17 +17,6 @@ Mensaje del cliente
   → el cliente pulsa → reserva → confirmación al cliente y aviso al mecánico
 ```
 
-## Principios
-
-Son los límites que no se negocian. El detalle está en [CLAUDE.md](CLAUDE.md).
-
-- **El LLM solo interpreta.** Clasifica el mensaje y extrae datos. Los huecos, las reservas y los permisos son código determinista, y ninguna herramienta del modelo crea citas.
-- **Una cita solo la crea una acción explícita**: un botón del cliente o una orden del mecánico, validada en el servidor (oferta vigente, del mismo chat y hueco libre).
-- **La base de datos garantiza que no hay solapes.** La agenda vive en PostgreSQL y una restricción de exclusión impide dos citas confirmadas a la vez para el mismo mecánico. Las reservas son idempotentes.
-- **Las reglas de peligro van antes del modelo** y solo pueden subir la urgencia.
-- **Fechas siempre con zona horaria**; la zona del taller es Europe/Madrid.
-- **Los secretos nunca están en el código**: solo en variables de entorno o en Secret Manager.
-
 ## Stack
 
 Python 3.12 con uv, FastAPI y Pydantic v2; PostgreSQL 16 con SQLAlchemy 2 y Alembic; Telegram Bot API por webhook; Gemini detrás de una interfaz de proveedor propia; pytest y Ruff; GitHub Actions y Google Cloud (Cloud Run, Cloud SQL y Secret Manager).
