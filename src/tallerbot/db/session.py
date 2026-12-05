@@ -6,8 +6,12 @@ from tallerbot.db.config import DatabaseSettings
 
 
 def create_engine(settings: DatabaseSettings) -> AsyncEngine:
-    """Create the engine (connection pool). One per process."""
-    return create_async_engine(settings.url.get_secret_value())
+    """Create the engine (connection pool). One per process.
+
+    pool_pre_ping=True: a pooled connection is checked before use, so the first
+    request after a database restart does not fail on a dead one.
+    """
+    return create_async_engine(settings.url.get_secret_value(), pool_pre_ping=True)
 
 
 def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:

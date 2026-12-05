@@ -52,3 +52,7 @@ local_output_*/
 !.claude/skills/clarity/LICENSE
 !.claude/skills/clarity/references/
 !.claude/skills/clarity/scripts/
+
+# ── Documentación y specs (solo en local) ───────────────
+/docs/
+/openspec/
