@@ -1,0 +1,36 @@
+# Entorno local: la base de datos y la API. Compose lee TALLERBOT_DB_PASSWORD de .env.
+# La contraseña se escribe dentro de una URL: usa solo letras y números.
+name: tallerbot
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tallerbot
+      POSTGRES_PASSWORD: ${TALLERBOT_DB_PASSWORD:?falta TALLERBOT_DB_PASSWORD en .env}
+      POSTGRES_DB: tallerbot
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Crea las bases de pruebas. Solo se ejecuta al crear el volumen.
+      - ./infra/initdb/01-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      # Con -h exige conexión por red: durante la inicialización el servidor aún no escucha en ella.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tallerbot", "-d", "tallerbot"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    environment:
+      TALLERBOT_DATABASE_URL: postgresql+psycopg://tallerbot:${TALLERBOT_DB_PASSWORD:?falta TALLERBOT_DB_PASSWORD en .env}@db:5432/tallerbot
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

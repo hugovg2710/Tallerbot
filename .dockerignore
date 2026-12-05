@@ -1,0 +1,13 @@
+# Lista de permitidos: no entra nada salvo lo que se vuelve a incluir.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+
+**/__pycache__
+**/*.py[oc]
+**/.env*
+**/credentials*.json
+**/client_secret*.json
+**/token*.json
