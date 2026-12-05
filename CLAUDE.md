@@ -39,6 +39,9 @@ a git ni los enlaces desde el README.
 ## Arquitectura (no negociable)
 - Capas: api/ y channels/ -> services/ -> repositories/. domain/ y
  scheduling/ no dependen de infraestructura.
+- Excepción: api/ puede crear el motor y las sesiones de db/ y reconocer
+ los errores de la base para traducirlos a respuestas HTTP. Las consultas
+ solo van en repositories/.
 - Toda entrada externa (webhooks, LLM, ficheros) se valida con Pydantic.
 - El LLM solo interpreta: tipo de mensaje, urgencia y datos extraídos.
  Huecos, ventanas por urgencia, reservas y permisos son código determinista.

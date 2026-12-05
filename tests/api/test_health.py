@@ -15,6 +15,7 @@ from sqlalchemy import exc
 from tallerbot.api.app import create_app
 from tallerbot.api.dependencies import get_session
 from tallerbot.api.health import health_timeout
+from tallerbot.db.availability import original_message
 from tallerbot.db.config import DATABASE_URL
 from tallerbot.services.health import HEALTH_TIMEOUT_SECONDS
 
@@ -66,6 +67,7 @@ async def test_unavailable_database_answers_503_with_the_category_only(error: Ba
     assert response.status_code == 503
     assert response.json() == {"detail": category}
     assert category in caplog.text
+    assert original_message(error) in caplog.text
 
 
 @pytest.mark.parametrize(
