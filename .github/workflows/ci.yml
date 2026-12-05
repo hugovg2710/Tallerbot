@@ -39,3 +39,18 @@ jobs:
       - run: uv run pytest
         env:
           TALLERBOT_TEST_DATABASE_URL: postgresql+psycopg://tallerbot:ci-only@localhost:5432/tallerbot_test
+
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Ficheros ficticios que no deben llegar a la imagen.
+      - run: for file in .env .env.local credentials.json token.json client_secret.json; do echo decoy > "$file"; done
+
+      - run: docker build -t tallerbot-api .
+
+      # shell: bash activa pipefail: si falla docker run, falla el paso.
+      - run: docker run --rm tallerbot-api find /app -path /app/.venv -prune -o -print | python3 infra/check_image.py
+        shell: bash

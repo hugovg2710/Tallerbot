@@ -25,7 +25,7 @@ Python 3.12 con uv, FastAPI y Pydantic v2; PostgreSQL 16 con SQLAlchemy 2 y Alem
 
 Está en construcción: la fase 1 es la reserva de punta a punta por Telegram, desplegada en Google Cloud. La conversación de varios turnos, los cambios y anulaciones y la gestión completa de la agenda por el mecánico quedan para la fase 2.
 
-Todavía no hay API ni Docker Compose.
+Por ahora hay una API mínima, con una comprobación de salud (`GET /health`), y un entorno local con Docker Compose.
 
 ## Documentación
 

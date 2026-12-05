@@ -29,6 +29,7 @@ a git ni los enlaces desde el README.
 - Tests (necesitan PostgreSQL): uv run --env-file .env pytest
 - Lint y formato: uv run ruff check . && uv run ruff format --check .
 - Entorno local: docker compose up -d
+- Solo la base de datos: docker compose up -d --wait db
 - Migraciones: uv run --env-file .env alembic upgrade head
 - Datos sintéticos: uv run --env-file .env python data/synthetic/seed.py
 - Base local, semilla, tests y MCP en detalle: docs/guias/desarrollo.md
