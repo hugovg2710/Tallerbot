@@ -1,7 +1,7 @@
 {
   "permissions": {
     "defaultMode": "default",
-    "deny": ["Read(./.env)", "Read(./.env.mcp)", "Read(./.env.local)", "Read(./.env.*.local)", "Read(./.env.development)", "Read(./.env.test)", "Read(./.env.staging)", "Read(./.env.production)", "Read(./secrets/**)"],
+    "deny": ["Read(./.env)", "Read(./.env.mcp)", "Read(./.env.local)", "Read(./.env.*.local)", "Read(./.env.development)", "Read(./.env.test)", "Read(./.env.staging)", "Read(./.env.production)", "Read(./.env.prod)", "Read(./.env.dev)", "Read(./.env.docker)", "Read(./.env.secrets)", "Read(./.env.bak)", "Read(./.env.backup)", "Read(./.env.old)", "Read(./.env.*.bak)", "Read(./.env.*.old)", "Read(./secrets/**)"],
     "ask": ["Bash(gcloud *)", "Bash(git push *)"]
   }
 }
