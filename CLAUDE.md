@@ -6,6 +6,8 @@ mecánico y la cita queda confirmada cuando el cliente elige uno. El mecánico
 gestiona la agenda y escribe a los clientes desde Telegram.
 Proyecto de aprendizaje y portfolio. Plan: docs/guias/plan-tallerbot.pdf.
 Guía de la fase en curso: docs/guias/.
+docs/ y openspec/ existen solo en local (están en .gitignore): no los añadas
+a git ni los enlaces desde el README.
 
 ## Por dónde empezar
 - Lee este fichero y la guía de la fase en curso (docs/guias/) antes de
@@ -58,6 +60,16 @@ Guía de la fase en curso: docs/guias/.
  /opsx:apply -> /cerrar-cambio -> /opsx:archive.
 - Antes de proponer un cambio, hazme preguntas sobre lo que no esté claro.
  No decidas por mí lo que me hayas preguntado.
+- Por defecto, los comandos de terminal los ejecuta el usuario: el agente da cada
+ comando, explica qué hace e indica el resultado esperado, y espera la salida.
+ Para leer y editar ficheros usa sus herramientas de ficheros.
+- Excepción: dentro de un paso de OpenSpec que el usuario haya lanzado
+ (/opsx:propose, /clarificar, /opsx:apply, /cerrar-cambio, /opsx:archive), el
+ agente ejecuta los comandos propios del flujo (openspec) y las comprobaciones
+ (pytest, Ruff, evals, git status y git diff).
+- Aun dentro de esos pasos, siguen siendo del usuario: git (add, commit, push,
+ ramas), Docker, instalar o añadir dependencias (uv sync, uv add), migraciones,
+ datos sintéticos y arrancar servidores. Ante la duda, lo ejecuta el usuario.
 - El agente escribe siempre el código (también los tests, el SQL, las
  migraciones y la configuración). Esto prevalece sobre las guías: las marcas
  [yo] o los ejercicios "escribe tú" de docs/guias/ los hace el agente; el
@@ -82,6 +94,8 @@ Guía de la fase en curso: docs/guias/.
 
 ## Estilo
 - Código, identificadores y commits en inglés (Conventional Commits).
+- Los mensajes de commit no hacen referencia a OpenSpec: ni en el scope, ni
+ en el asunto, ni en el cuerpo. Describen el cambio en sí.
 - Specs y documentación interna en español; textos para el cliente en español.
 - Responde siempre en español.
 - Type hints en todas las funciones públicas. Docstrings breves.
