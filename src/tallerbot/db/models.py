@@ -45,6 +45,12 @@ class Mechanic(Base):
     active: Mapped[bool] = mapped_column(server_default=text("true"))
 
 
+# Opening and closing on a quarter hour, without seconds (900 s = 15 min).
+_QUARTER_HOUR = "EXTRACT(epoch FROM start_time) % 900 = 0 AND EXTRACT(epoch FROM end_time) % 900 = 0"
+# There is no range of times: the window is taken to a fixed date; '[)' lets windows be back to back.
+_WINDOW_RANGE = "tsrange(DATE '2000-01-03' + start_time, DATE '2000-01-03' + end_time, '[)')"
+
+
 class WorkingHours(Base):
     """A weekly working stretch, in wall-clock time (0 = Monday)."""
 
@@ -52,6 +58,8 @@ class WorkingHours(Base):
     __table_args__ = (
         CheckConstraint("weekday BETWEEN 0 AND 6", name="working_hours_weekday_valid"),
         CheckConstraint("start_time < end_time", name="working_hours_order"),
+        CheckConstraint(_QUARTER_HOUR, name="working_hours_quarter_hour"),
+        ExcludeConstraint(("mechanic_id", "="), ("weekday", "="), (text(_WINDOW_RANGE), "&&"), using="gist", name="working_hours_no_overlap"),
     )
 
     id: Mapped[BigIntKey]

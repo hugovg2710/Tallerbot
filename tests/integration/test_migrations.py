@@ -86,7 +86,7 @@ def test_upgrade_creates_the_tables_and_the_exclusion(empty_database) -> None:
     alembic(empty_database, "upgrade", "head")
     assert app_tables(empty_database) == TABLES
     with connect(empty_database) as connection:
-        assert rows(connection, "SELECT conname FROM pg_constraint WHERE contype = 'x'") == {("appointments_no_overlap",)}
+        assert rows(connection, "SELECT conname FROM pg_constraint WHERE contype = 'x'") == {("appointments_no_overlap",), ("working_hours_no_overlap",)}
         assert len(rows(connection, "SELECT version_num FROM alembic_version")) == 1
 
 
@@ -96,6 +96,24 @@ def test_downgrade_removes_the_tables_and_can_be_redone(empty_database) -> None:
     assert app_tables(empty_database) == set()
     alembic(empty_database, "upgrade", "head")
     assert app_tables(empty_database) == TABLES
+
+
+WORKING_HOURS_RULES = "SELECT conname FROM pg_constraint WHERE conname IN ('working_hours_quarter_hour', 'working_hours_no_overlap')"
+
+
+def test_downgrade_of_the_working_hours_rules_keeps_the_data(empty_database) -> None:
+    alembic(empty_database, "upgrade", "head")
+    with connect(empty_database) as connection:
+        connection.execute("INSERT INTO mechanics (name, telegram_chat_id) VALUES ('Mecánico', 'mech-1')")
+        connection.execute("INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time) SELECT id, 0, '09:00', '14:00' FROM mechanics")
+    alembic(empty_database, "downgrade", "3e273b52b09f")
+    with connect(empty_database) as connection:
+        assert rows(connection, WORKING_HOURS_RULES) == set()
+        assert rows(connection, "SELECT weekday, start_time::text, end_time::text FROM working_hours") == {(0, "09:00:00", "14:00:00")}
+    alembic(empty_database, "upgrade", "head")
+    with connect(empty_database) as connection:
+        assert rows(connection, WORKING_HOURS_RULES) == {("working_hours_quarter_hour",), ("working_hours_no_overlap",)}
+    alembic(empty_database, "downgrade", "base")
 
 
 @pytest.mark.parametrize("query", [COLUMNS, CONSTRAINTS], ids=["columns", "constraints"])

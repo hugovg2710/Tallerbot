@@ -4,9 +4,9 @@
 -- si lo es. El primer fallo detiene el script (ON_ERROR_STOP=1).
 --
 -- Se ejecuta en una base temporal, nunca en «tallerbot». En bash, desde la raíz del repositorio
--- (en WSL sin integración de Docker, usa DOCKER=docker.exe):
+-- con la base de Compose arrancada (en WSL sin integración de Docker, usa DOCKER=docker.exe):
 --
---   ( D="${DOCKER:-docker} exec -i tb-pg psql -U tallerbot -v ON_ERROR_STOP=1 -q"
+--   ( D="${DOCKER:-docker} compose exec -T db psql -U tallerbot -v ON_ERROR_STOP=1 -q"
 --     $D -d postgres -c 'DROP DATABASE IF EXISTS tallerbot_checks' -c 'CREATE DATABASE tallerbot_checks' \
 --       && cat sql/schema_draft.sql sql/queries.sql sql/checks.sql | $D -d tallerbot_checks; \
 --       status=$?; $D -d postgres -c 'DROP DATABASE IF EXISTS tallerbot_checks'; exit $status )
@@ -340,6 +340,62 @@ DO $$ BEGIN
         $q$INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time)
            VALUES (pg_temp.mech('mech-1'), 0, '09:00', '09:00')$q$);
     PERFORM pg_temp.ok('Inicio no anterior al fin');
+END $$;
+ROLLBACK;
+
+BEGIN;
+DO $$ BEGIN
+    INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time)
+    VALUES (pg_temp.mech('mech-1'), 0, '09:15', '13:45');
+    PERFORM pg_temp.ok('Franja en cuartos de hora');
+END $$;
+ROLLBACK;
+
+BEGIN;
+DO $$ BEGIN
+    PERFORM pg_temp.expect_error('Inicio fuera de un cuarto de hora', '23514',
+        $q$INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time)
+           VALUES (pg_temp.mech('mech-1'), 0, '09:10', '14:00')$q$);
+    PERFORM pg_temp.ok('Inicio fuera de un cuarto de hora');
+END $$;
+ROLLBACK;
+
+BEGIN;
+DO $$ BEGIN
+    PERFORM pg_temp.expect_error('Fin con segundos', '23514',
+        $q$INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time)
+           VALUES (pg_temp.mech('mech-1'), 0, '09:00', '14:00:30')$q$);
+    PERFORM pg_temp.ok('Fin con segundos');
+END $$;
+ROLLBACK;
+
+BEGIN;
+DO $$ BEGIN
+    INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time)
+    VALUES (pg_temp.mech('mech-1'), 0, '09:00', '14:00');
+    PERFORM pg_temp.expect_error('Franjas que se pisan', '23P01',
+        $q$INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time)
+           VALUES (pg_temp.mech('mech-1'), 0, '13:15', '15:00')$q$);
+    PERFORM pg_temp.ok('Franjas que se pisan');
+END $$;
+ROLLBACK;
+
+BEGIN;
+DO $$ BEGIN
+    INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time) VALUES
+        (pg_temp.mech('mech-1'), 0, '09:00', '14:00'),
+        (pg_temp.mech('mech-1'), 0, '14:00', '16:00');
+    PERFORM pg_temp.ok('Franjas contiguas');
+END $$;
+ROLLBACK;
+
+BEGIN;
+DO $$ BEGIN
+    INSERT INTO working_hours (mechanic_id, weekday, start_time, end_time) VALUES
+        (pg_temp.mech('mech-1'), 0, '09:00', '14:00'),
+        (pg_temp.mech('mech-1'), 1, '09:00', '14:00'),
+        (pg_temp.mech('mech-2'), 0, '09:00', '14:00');
+    PERFORM pg_temp.ok('Otro día u otro mecánico');
 END $$;
 ROLLBACK;
 
