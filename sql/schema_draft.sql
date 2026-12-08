@@ -31,7 +31,17 @@ CREATE TABLE working_hours (
     start_time  time     NOT NULL,
     end_time    time     NOT NULL,
     CONSTRAINT working_hours_weekday_valid CHECK (weekday BETWEEN 0 AND 6),   -- 0 = lunes
-    CONSTRAINT working_hours_order CHECK (start_time < end_time)
+    CONSTRAINT working_hours_order CHECK (start_time < end_time),
+    -- Apertura y cierre en un cuarto de hora y sin segundos (900 s = 15 min), para que las horas
+    -- ofrecidas empiecen en :00, :15, :30 o :45.
+    CONSTRAINT working_hours_quarter_hour CHECK (EXTRACT(epoch FROM start_time) % 900 = 0 AND EXTRACT(epoch FROM end_time) % 900 = 0),
+    -- Un mecánico no tiene dos franjas del mismo día que se pisen. No hay rangos de horas, así que
+    -- cada franja se lleva a una fecha fija; '[)' admite franjas contiguas (9:00-14:00 y 14:00-16:00).
+    CONSTRAINT working_hours_no_overlap EXCLUDE USING gist (
+        mechanic_id WITH =,
+        weekday WITH =,
+        tsrange(DATE '2000-01-03' + start_time, DATE '2000-01-03' + end_time, '[)') WITH &&
+    )
 );
 
 -- Día en que el taller cierra entero (festivos): una fecha de calendario, no un instante.

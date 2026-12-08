@@ -10,5 +10,15 @@ Revisa el cambio como un QA exigente y devuelve una lista numerada de:
 3. Escenarios que faltan: errores, bordes, concurrencia, zona horaria.
 4. Requisitos sin forma clara de comprobarse (test o caso de eval).
 5. Tareas de más de 2 horas.
-Para cada punto, una pregunta concreta que yo deba responder.
+
+Filtra antes de preguntar. Pregúntame solo si se cumplen las tres:
+- Las respuestas posibles darían un código o un test distinto.
+- No lo resuelven los artefactos, el CLAUDE.md, las specs, el código ni algo
+  que ya haya decidido.
+- Hay al menos dos respuestas razonables; si solo hay una sensata, es obvio.
+Lo obvio que la spec no diga va aparte, en «Doy por hecho»: una línea por
+punto, sin pregunta, para que yo corrija lo que no comparta.
+No rellenes categorías: omite las vacías y, si no queda ninguna duda, dilo.
+
+Para cada duda, una pregunta concreta que yo deba responder.
 No propongas la respuesta salvo que te la pida.
