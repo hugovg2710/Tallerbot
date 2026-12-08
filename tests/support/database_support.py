@@ -40,6 +40,15 @@ def connect(settings: DatabaseSettings) -> psycopg.Connection:
     return psycopg.connect(url.render_as_string(hide_password=False), autocommit=True)
 
 
+def migrations_database(test_settings: DatabaseSettings) -> DatabaseSettings:
+    """The second test database, created if missing: the only one where tests really commit."""
+    settings = with_database(test_settings, "tallerbot_test_migrations")
+    with connect(test_settings) as connection:
+        if connection.execute("SELECT 1 FROM pg_database WHERE datname = 'tallerbot_test_migrations'").fetchone() is None:
+            connection.execute("CREATE DATABASE tallerbot_test_migrations")
+    return settings
+
+
 def alembic(settings: DatabaseSettings, *args: str) -> None:
     """Run an Alembic command on a test database, in its own process (env.py starts an event loop)."""
     require_test_database(settings)

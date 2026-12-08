@@ -15,3 +15,7 @@ class NonexistentLocalTimeError(ValueError):
 
 class AmbiguousLocalTimeError(ValueError):
     """A workshop-local time that happens twice because of the October clock change."""
+
+
+class ActiveMechanicError(RuntimeError):
+    """There is not exactly one active mechanic to book with."""

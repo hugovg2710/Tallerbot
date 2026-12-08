@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator
 
 import pytest
-from database_support import Workshop, alembic, connect, require_test_database, with_database
+from database_support import Workshop, alembic, migrations_database, require_test_database
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -31,10 +31,7 @@ def empty_database(test_settings: DatabaseSettings) -> DatabaseSettings:
 
     For tests that migrate or really commit: they cannot share the other database.
     """
-    settings = with_database(test_settings, "tallerbot_test_migrations")
-    with connect(test_settings) as connection:
-        if connection.execute("SELECT 1 FROM pg_database WHERE datname = 'tallerbot_test_migrations'").fetchone() is None:
-            connection.execute("CREATE DATABASE tallerbot_test_migrations")
+    settings = migrations_database(test_settings)
     alembic(settings, "downgrade", "base")
     return settings
 

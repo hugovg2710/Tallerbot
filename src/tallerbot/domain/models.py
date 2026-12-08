@@ -2,6 +2,7 @@
 
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Self
+from uuid import UUID
 
 from pydantic import (
     AwareDatetime,
@@ -14,7 +15,7 @@ from pydantic import (
     model_validator,
 )
 
-from tallerbot.domain.enums import BusyKind, Channel, Intent, ServiceType, Urgency
+from tallerbot.domain.enums import AppointmentStatus, BusyKind, Channel, Intent, ServiceType, Urgency
 
 
 class TimeSlot(BaseModel):
@@ -153,3 +154,25 @@ class UpcomingAppointment(_Period):
 
     appointment_id: int
     service_name: Identifier
+
+
+class BookedAppointment(_Period):
+    """An appointment as the booking rules need it: when it is and whether it still stands."""
+
+    appointment_id: int
+    status: AppointmentStatus
+
+
+class StoredOffer(BaseModel):
+    """The slots offered to a customer, as saved. The position of a slot is its button."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: UUID
+    customer_id: int
+    chat_id: Identifier
+    service: ServiceType
+    urgency: Urgency
+    slots: tuple[TimeSlot, ...]
+    expires_at: AwareDatetime
+    consumed_at: AwareDatetime | None
