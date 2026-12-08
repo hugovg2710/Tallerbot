@@ -19,7 +19,7 @@ from tallerbot.domain.models import BusyPeriod, TimeSlot
 Interval = tuple[datetime, datetime]
 
 QUARTER_HOUR = timedelta(minutes=15)
-MAX_WINDOW_DAYS = 31
+MAX_WINDOW_DAYS = 120
 
 
 def _on_quarter_hour(value: time) -> bool:

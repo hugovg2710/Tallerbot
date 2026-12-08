@@ -109,19 +109,19 @@ def test_window_on_quarter_hours_is_accepted() -> None:
         {"step": timedelta(minutes=-15)},
         {"step": timedelta(minutes=20)},
         {"day_from": date(2027, 1, 15), "day_to": date(2027, 1, 11)},
-        {"day_from": date(2027, 1, 11), "day_to": date(2027, 2, 11)},
+        {"day_from": date(2027, 1, 11), "day_to": date(2027, 5, 11)},
         {"not_before": datetime(2027, 1, 11, 10)},
     ],
-    ids=["zero-duration", "negative-step", "step-not-multiple-of-15", "window-reversed", "window-over-31-days", "naive-not-before"],
+    ids=["zero-duration", "negative-step", "step-not-multiple-of-15", "window-reversed", "window-over-120-days", "naive-not-before"],
 )
 def test_invalid_parameters_are_rejected(changes: dict) -> None:
     with pytest.raises(ValueError):
         compute(**changes)
 
 
-def test_window_of_31_days_is_accepted() -> None:
-    slots = compute(day_from=date(2027, 1, 11), day_to=date(2027, 2, 10))
-    assert starts(slots, date(2027, 2, 10))
+def test_window_of_120_days_is_accepted() -> None:
+    slots = compute(day_from=date(2027, 1, 11), day_to=date(2027, 5, 10))
+    assert starts(slots, date(2027, 5, 10))
 
 
 # --- Horario inválido rechazado: the schedule as a whole --------------------

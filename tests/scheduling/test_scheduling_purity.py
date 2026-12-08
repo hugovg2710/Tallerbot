@@ -24,7 +24,10 @@ def disallowed_imports(source: str) -> set[str]:
         if isinstance(node, ast.Import):
             modules = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
-            if node.level > 0:  # relative import: stays inside the scheduling package
+            if node.level == 1:  # "from .x": stays inside scheduling, which has no subpackages
+                continue
+            if node.level > 1:  # "from ..x": leaves the package
+                found.add("." * node.level + (node.module or ""))
                 continue
             modules = [node.module or ""]
         else:
@@ -77,6 +80,8 @@ def test_import_detector_flags_infrastructure() -> None:
     assert disallowed_imports("import sqlalchemy") == {"sqlalchemy"}
     assert disallowed_imports("from tallerbot.repositories.local_time import WORKSHOP_ZONE") == {"tallerbot.repositories.local_time"}
     assert disallowed_imports("import tallerbot.db") == {"tallerbot.db"}
+    assert disallowed_imports("from ..repositories import agenda") == {"..repositories"}
+    assert disallowed_imports("from .. import db") == {".."}
 
 
 def test_import_detector_accepts_allowed_modules() -> None:
