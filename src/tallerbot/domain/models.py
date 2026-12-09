@@ -61,8 +61,10 @@ def _normalize_plate(value: object) -> object:
     return value
 
 
-# Spanish plate since 2000: four digits and three consonants (no vowels, Ñ or Q).
-_PLATE_PATTERN = r"^[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$"
+# Spanish plates, already normalized: current (since 2000: four digits and three
+# consonants, no vowels, Ñ or Q), provincial (1971-2000: 1-2 province letters,
+# four digits, 1-2 letters) and older (before 1971: 1-2 letters, 4-6 digits).
+_PLATE_PATTERN = r"^(?:[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}|[A-Z]{1,2}[0-9]{4}[A-Z]{1,2}|[A-Z]{1,2}[0-9]{4,6})$"
 
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 MessageText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
@@ -105,8 +107,11 @@ class MessageClassification(BaseModel):
     intent: Intent = Field(description="Qué quiere el cliente: pedir cita, consultar una cita, una duda técnica, un presupuesto, etc.")
     urgency: Urgency = Field(description="Urgencia del problema: low (mantenimiento), medium (conviene revisar pronto), high (no se debería usar el coche) o critical (peligro al circular).")
     summary: Summary = Field(description="Resumen del mensaje en una frase de hasta 200 caracteres.")
-    service_type: ServiceType | None = Field(default=None, description="Tipo de servicio que necesita el coche. Obligatorio si el cliente pide una cita; vacío si no se menciona.")
-    plate: OptionalPlate = Field(default=None, description="Matrícula española del vehículo (cuatro cifras y tres consonantes), si el cliente la menciona.")
+    service_type: ServiceType | None = Field(
+        default=None,
+        description="Servicio que el cliente pide expresamente al solicitar una cita. Vacío en cualquier otro caso (una duda técnica, un síntoma o una queja no piden servicio, aunque se deduzca cuál haría falta) y si pide cita sin decirlo.",
+    )
+    plate: OptionalPlate = Field(default=None, description="Matrícula española del vehículo (actual, como 1234BCD, o antigua, como M1234AB), si el cliente la menciona.")
     vehicle_description: OptionalDescription = Field(default=None, description="Marca, modelo o descripción del vehículo si el cliente la da (hasta 200 caracteres).")
     preferred_date: date | None = Field(default=None, description="Día que prefiere el cliente para la cita, si lo dice (solo la fecha, sin hora).")
     preferred_time: time | None = Field(default=None, description="Hora que prefiere el cliente, hora local del taller (Europe/Madrid) y sin zona horaria, si la dice.")
@@ -118,13 +123,6 @@ class MessageClassification(BaseModel):
         if value is not None and value.tzinfo is not None:
             raise ValueError("la hora preferida es la hora local del taller y no lleva zona horaria")
         return value
-
-    @model_validator(mode="after")
-    def _service_required_to_book(self) -> Self:
-        """Booking a new appointment needs to know the service."""
-        if self.intent is Intent.BOOK_APPOINTMENT and self.service_type is None:
-            raise ValueError("service_type es obligatorio al pedir una cita")
-        return self
 
 
 class _Period(BaseModel):

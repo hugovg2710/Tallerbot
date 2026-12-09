@@ -78,3 +78,12 @@ def test_the_api_process_refuses_to_start_without_showing_secrets(url: str | Non
     assert DATABASE_URL in output
     assert PASSWORD not in output
     assert INVALID_URL not in output
+
+
+def test_the_api_process_starts_without_the_gemini_variables() -> None:
+    env = {name: value for name, value in os.environ.items() if not name.startswith("TALLERBOT_GEMINI_")}
+    env[DATABASE_URL] = VALID_URL
+
+    # The server keeps running when the configuration is accepted: the timeout is the success.
+    with pytest.raises(subprocess.TimeoutExpired):
+        subprocess.run([sys.executable, "-m", "uvicorn", "tallerbot.api.app:app", "--port", "0"], env=env, capture_output=True, text=True, timeout=5, check=False)

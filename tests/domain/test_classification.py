@@ -61,12 +61,11 @@ def test_enum_values_are_normalized_inside_the_model() -> None:
     assert (c.intent, c.urgency) == (Intent.GREETING, Urgency.HIGH)
 
 
-# --- service required only to book ------------------------------------------
+# --- service: optional when classifying, asked later by the flow ------------
 
 
-def test_booking_without_service_is_rejected() -> None:
-    with pytest.raises(ValidationError):
-        classify(intent="book_appointment")
+def test_booking_without_service_is_kept() -> None:
+    assert classify(intent="book_appointment").service_type is None
 
 
 def test_booking_with_service_is_accepted() -> None:
@@ -145,6 +144,9 @@ def test_every_schema_field_has_a_non_empty_description() -> None:
         (" 1234 bcd ", "1234BCD"),
         (" 1234.b c_d! ", "1234BCD"),
         ("1234BCD", "1234BCD"),
+        ("M-1234-AB", "M1234AB"),
+        ("to 1234 a", "TO1234A"),
+        ("M-123456", "M123456"),
     ],
 )
 def test_plate_is_normalized(raw, expected) -> None:
