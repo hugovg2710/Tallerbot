@@ -64,16 +64,16 @@ a git ni los enlaces desde el README.
  /opsx:apply -> /cerrar-cambio -> /opsx:archive.
 - Antes de proponer un cambio, hazme preguntas sobre lo que no esté claro.
  No decidas por mí lo que me hayas preguntado.
-- Por defecto, los comandos de terminal los ejecuta el usuario: el agente da cada
- comando, explica qué hace e indica el resultado esperado, y espera la salida.
- Para leer y editar ficheros usa sus herramientas de ficheros.
-- Excepción: dentro de un paso de OpenSpec que el usuario haya lanzado
- (/opsx:propose, /clarificar, /opsx:apply, /cerrar-cambio, /opsx:archive), el
- agente ejecuta los comandos propios del flujo (openspec) y las comprobaciones
- (pytest, Ruff, evals, git status y git diff).
-- Aun dentro de esos pasos, siguen siendo del usuario: git (add, commit, push,
- ramas), Docker, instalar o añadir dependencias (uv sync, uv add), migraciones,
- datos sintéticos y arrancar servidores. Ante la duda, lo ejecuta el usuario.
+- Los comandos de terminal los ejecuta siempre el usuario, también dentro de
+  los pasos de OpenSpec (/opsx:propose, /clarificar, /opsx:apply,
+  /cerrar-cambio, /opsx:archive), para saber qué está haciendo: el agente da
+  cada comando, explica qué hace e indica el resultado esperado, y espera la
+  salida. Incluye openspec, pytest, Ruff, evals, git y todo lo demás. Para leer
+  y editar ficheros usa sus herramientas de ficheros.
+- En /clarificar y al preparar un cambio, no hagas preguntas cuya respuesta sea
+  obvia: si solo hay una respuesta sensata, tómala y anótala como supuesto.
+  Pregunta solo lo que cambie el código o los tests y tenga varias respuestas
+  razonables.
 - El agente escribe siempre el código (también los tests, el SQL, las
  migraciones y la configuración). Esto prevalece sobre las guías: las marcas
  [yo] o los ejercicios "escribe tú" de docs/guias/ los hace el agente; el
