@@ -34,7 +34,7 @@ a git ni los enlaces desde el README.
 - Datos sintéticos: uv run --env-file .env python data/synthetic/seed.py
 - Base local, semilla, tests y MCP en detalle: docs/guias/desarrollo.md
 - Bot en local (sondeo): uv run python -m tallerbot.channels.telegram.polling
-- Evals: uv run python -m evals.run
+- Evals (modelo real, gasta cuota; nunca en CI): uv run --env-file .env python -m evals.run --pause 6
 
 ## Arquitectura (no negociable)
 - Capas: api/ y channels/ -> services/ -> repositories/. domain/ y
@@ -50,8 +50,9 @@ a git ni los enlaces desde el README.
  hueco libre. Ninguna herramienta del modelo crea citas.
 - La agenda vive en PostgreSQL; una restricción de exclusión impide solapes.
  Las reservas son idempotentes.
-- Las reglas de peligro son deterministas, se ejecutan antes del modelo y
- solo pueden subir la urgencia.
+- Por ahora no hay reglas deterministas de peligro: la urgencia la decide el
+ modelo y se mide con evals (decisión del 2026-12-13, en docs/decisiones.md).
+ Si se añaden, se ejecutan antes del modelo y solo pueden subir la urgencia.
 - Todo cambio de una cita notifica a la otra parte.
 - Fechas siempre con zona horaria (timestamptz); zona del taller Europe/Madrid.
 - Los comandos del mecánico solo se aceptan desde chats autorizados.

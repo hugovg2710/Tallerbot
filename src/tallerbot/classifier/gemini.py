@@ -94,9 +94,10 @@ class GeminiClient:
             raise LLMInvalidOutput("respuesta vacía")
         try:
             return schema.model_validate_json(text)
-        except ValidationError:
-            # The text is not copied into the error: it may echo what the customer wrote.
-            raise LLMInvalidOutput("la respuesta no cumple el esquema") from None
+        except ValidationError as error:
+            # Only the field and the kind of failure go into the error, never the value: it may echo what the customer wrote.
+            problems = ", ".join(f"{'.'.join(str(part) for part in problem['loc']) or 'respuesta'} ({problem['type']})" for problem in error.errors())
+            raise LLMInvalidOutput(f"la respuesta no cumple el esquema: {problems}") from None
 
     def _log(self, input_tokens: int, output_tokens: int, started: float, outcome: str) -> None:
         """One line per call with measures and result, never the content."""

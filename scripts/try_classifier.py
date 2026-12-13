@@ -6,10 +6,12 @@ Without an argument it asks for messages until an empty line. Use synthetic text
 
 import asyncio
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from tallerbot.classifier.gemini import GeminiClient
 from tallerbot.classifier.llm import LLMError, LLMInvalidOutput
-from tallerbot.classifier.prompt import PROVISIONAL_SYSTEM, build_user_message
+from tallerbot.classifier.prompt import WORKSHOP_ZONE_NAME, build_system_prompt, build_user_message
 from tallerbot.classifier.retry import RetryingLLM
 from tallerbot.config import gemini_settings, load_settings
 from tallerbot.domain.models import MessageClassification
@@ -18,7 +20,8 @@ from tallerbot.domain.models import MessageClassification
 async def classify(client: RetryingLLM, text: str) -> None:
     """Classify one message and print the result and what it cost."""
     try:
-        result = await client.generate(system=PROVISIONAL_SYSTEM, user=build_user_message(text), schema=MessageClassification)
+        today = datetime.now(ZoneInfo(WORKSHOP_ZONE_NAME)).date()
+        result = await client.generate(system=build_system_prompt(today), user=build_user_message(text), schema=MessageClassification)
     except LLMInvalidOutput as error:
         print(f"  salida inválida: {error} (tokens: {error.input_tokens} entrada, {error.output_tokens} salida)")
     except LLMError as error:

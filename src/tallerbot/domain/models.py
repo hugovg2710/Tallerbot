@@ -118,10 +118,13 @@ class MessageClassification(BaseModel):
 
     @field_validator("preferred_time")
     @classmethod
-    def _no_timezone(cls, value: time | None) -> time | None:
-        """The preferred time is workshop-local (Europe/Madrid): a zone is rejected."""
+    def _drop_timezone(cls, value: time | None) -> time | None:
+        """The preferred time is workshop-local (Europe/Madrid): a zone the model adds is dropped, the hour is kept.
+
+        Rejecting it would lose the whole classification (type and urgency) over a formatting detail.
+        """
         if value is not None and value.tzinfo is not None:
-            raise ValueError("la hora preferida es la hora local del taller y no lleva zona horaria")
+            return value.replace(tzinfo=None)
         return value
 
 

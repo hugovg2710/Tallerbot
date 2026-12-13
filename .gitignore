@@ -39,6 +39,9 @@ token*.json
 local/
 local_output_*/
 
+# ── Informes de evals (se generan en cada medición) ─────
+/evals/reports/
+
 # ── Claude / Codex ──────────────────────────────────────
 .claude/settings.local.json
 .codex
