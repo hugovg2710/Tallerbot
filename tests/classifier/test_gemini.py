@@ -120,6 +120,17 @@ async def test_an_invalid_urgency_value_is_invalid_output() -> None:
         await gemini.generate(system="s", user="u", schema=MessageClassification)
 
 
+async def test_the_reason_names_the_failing_field_but_never_its_value() -> None:
+    gemini, _ = client(response('{"intent": "greeting", "urgency": "nope", "summary": "texto-del-cliente"}'))
+
+    with pytest.raises(LLMInvalidOutput) as caught:
+        await gemini.generate(system="s", user="u", schema=MessageClassification)
+
+    assert "urgency" in str(caught.value)
+    assert "nope" not in str(caught.value)
+    assert "texto-del-cliente" not in str(caught.value)
+
+
 # --- translated errors ---------------------------------------------------------
 
 

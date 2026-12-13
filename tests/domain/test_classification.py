@@ -163,13 +163,12 @@ def test_plate_with_only_separators_becomes_none() -> None:
     assert classify(plate="---").plate is None
 
 
-# --- preferred time has no zone ---------------------------------------------
+# --- preferred time is workshop-local: a zone is dropped ---------------------------------------------
 
 
-@pytest.mark.parametrize("value", ["10:00+01:00", "10:00Z"])
-def test_preferred_time_with_a_timezone_is_rejected(value) -> None:
-    with pytest.raises(ValidationError):
-        classify(preferred_time=value)
+@pytest.mark.parametrize("value", ["10:00+01:00", "10:00Z", "10:00:00+02:00"])
+def test_preferred_time_with_a_timezone_loses_the_zone_and_keeps_the_hour(value) -> None:
+    assert classify(preferred_time=value).preferred_time == time(10, 0)
 
 
 def test_preferred_time_without_a_timezone_is_accepted() -> None:

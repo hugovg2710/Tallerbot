@@ -10,7 +10,6 @@ Un cliente escribe al bot: «me pita el coche al frenar, ¿me lo podéis ver?».
 
 ```
 Mensaje del cliente
-  → guardarraíl de peligro (reglas fijas)
   → clasificador LLM (tipo de mensaje, urgencia y datos)
   → motor de huecos (horario, bloqueos y citas)
   → oferta con botones (caduca en 15 minutos)
@@ -26,6 +25,8 @@ Python 3.12 con uv, FastAPI y Pydantic v2; PostgreSQL 16 con SQLAlchemy 2 y Alem
 Está en construcción: la fase 1 es la reserva de punta a punta por Telegram, desplegada en Google Cloud. La conversación de varios turnos, los cambios y anulaciones y la gestión completa de la agenda por el mecánico quedan para la fase 2.
 
 Por ahora hay una API mínima, con una comprobación de salud (`GET /health`), y un entorno local con Docker Compose.
+
+El clasificador ya existe, aunque todavía no lo llama ningún canal. Recibe el mensaje y devuelve el tipo, la urgencia y los datos que el cliente mencione. Se mide con un conjunto de mensajes sintéticos etiquetados, entre ellos casos de peligro, mensajes coloquiales e intentos de manipular el modelo, y una parte reservada que no se usa para ajustar el prompt. La última medición cumple los objetivos de exactitud de tipo y de urgencia y detecta todos los mensajes de peligro de esa parte.
 
 ## Documentación
 
