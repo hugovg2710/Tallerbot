@@ -1,0 +1,29 @@
+{
+  "update_id": 100000004,
+  "callback_query": {
+    "id": "4772339183470000002",
+    "from": {
+      "id": 222222222,
+      "is_bot": false,
+      "first_name": "Luis"
+    },
+    "message": {
+      "message_id": 41,
+      "from": {
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "TallerBot demo",
+        "username": "tallerbot_demo_bot"
+      },
+      "chat": {
+        "id": -1001000000001,
+        "title": "Grupo de prueba",
+        "type": "supergroup"
+      },
+      "date": 1765000003,
+      "text": "Recibido: hola"
+    },
+    "chat_instance": "-1000000000000000002",
+    "data": "echo:1"
+  }
+}

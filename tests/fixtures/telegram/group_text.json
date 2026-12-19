@@ -1,0 +1,18 @@
+{
+  "update_id": 100000003,
+  "message": {
+    "message_id": 40,
+    "from": {
+      "id": 222222222,
+      "is_bot": false,
+      "first_name": "Luis"
+    },
+    "chat": {
+      "id": -1001000000001,
+      "title": "Grupo de prueba",
+      "type": "supergroup"
+    },
+    "date": 1765000002,
+    "text": "mi matrícula es 1234BCD"
+  }
+}

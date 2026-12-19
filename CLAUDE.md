@@ -33,15 +33,19 @@ a git ni los enlaces desde el README.
 - Migraciones: uv run --env-file .env alembic upgrade head
 - Datos sintéticos: uv run --env-file .env python data/synthetic/seed.py
 - Base local, semilla, tests y MCP en detalle: docs/guias/desarrollo.md
-- Bot en local (sondeo): uv run python -m tallerbot.channels.telegram.polling
+- Bot en local (sondeo; necesita la base): uv run --env-file .env python -m tallerbot.channels.telegram.polling
 - Evals (modelo real, gasta cuota; nunca en CI): uv run --env-file .env python -m evals.run --pause 6
 
 ## Arquitectura (no negociable)
 - Capas: api/ y channels/ -> services/ -> repositories/. domain/ y
  scheduling/ no dependen de infraestructura.
-- Excepción: api/ puede crear el motor y las sesiones de db/ y reconocer
- los errores de la base para traducirlos a respuestas HTTP. Las consultas
- solo van en repositories/.
+- Excepción: api/ y el punto de entrada del sondeo
+ (channels/telegram/polling.py) pueden crear el motor y las sesiones de db/;
+ api/ puede además reconocer los errores de la base para traducirlos a
+ respuestas HTTP. Las consultas solo van en repositories/.
+- api/ puede usar los adaptadores de channels/ (modelos y dispatch). Al
+ revés no: channels/ no importa api/, y services/ no importa ninguno de
+ los dos (la interfaz de canal vive en services/channel.py).
 - Toda entrada externa (webhooks, LLM, ficheros) se valida con Pydantic.
 - El LLM solo interpreta: tipo de mensaje, urgencia y datos extraídos.
  Huecos, ventanas por urgencia, reservas y permisos son código determinista.

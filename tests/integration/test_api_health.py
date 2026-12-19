@@ -9,6 +9,7 @@ from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import make_url
 
 from tallerbot.api.app import create_app
+from tallerbot.config import TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET
 from tallerbot.db.config import DATABASE_URL, DatabaseSettings
 
 
@@ -32,6 +33,15 @@ def changed(settings: DatabaseSettings, **changes: object) -> str:
 
 
 async def test_database_up_answers_200(monkeypatch: pytest.MonkeyPatch, migrated_settings: DatabaseSettings) -> None:
+    response = await health_with(monkeypatch, migrated_settings.url.get_secret_value())
+
+    assert (response.status_code, response.json()) == (200, {"status": "ok"})
+
+
+async def test_without_the_telegram_variables_answers_200(monkeypatch: pytest.MonkeyPatch, migrated_settings: DatabaseSettings) -> None:
+    monkeypatch.delenv(TELEGRAM_BOT_TOKEN, raising=False)
+    monkeypatch.delenv(TELEGRAM_WEBHOOK_SECRET, raising=False)
+
     response = await health_with(monkeypatch, migrated_settings.url.get_secret_value())
 
     assert (response.status_code, response.json()) == (200, {"status": "ok"})
