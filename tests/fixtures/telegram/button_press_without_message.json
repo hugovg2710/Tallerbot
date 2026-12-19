@@ -1,0 +1,14 @@
+{
+  "update_id": 100000009,
+  "callback_query": {
+    "id": "4772339183470000004",
+    "from": {
+      "id": 111111111,
+      "is_bot": false,
+      "first_name": "Ana"
+    },
+    "inline_message_id": "fake-inline-message-id",
+    "chat_instance": "-1000000000000000001",
+    "data": "echo:1"
+  }
+}

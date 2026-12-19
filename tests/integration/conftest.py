@@ -3,12 +3,13 @@
 from collections.abc import AsyncIterator
 
 import pytest
-from database_support import Workshop, alembic, migrations_database, require_test_database
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from database_support import Workshop, alembic, connect, migrations_database, require_test_database
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from tallerbot.db.config import TEST_DATABASE_URL, DatabaseSettings, load_database_settings
 from tallerbot.db.models import Customer, Mechanic, ServiceTypeRow
+from tallerbot.db.session import create_engine, create_session_factory
 
 
 @pytest.fixture(scope="session")
@@ -34,6 +35,25 @@ def empty_database(test_settings: DatabaseSettings) -> DatabaseSettings:
     settings = migrations_database(test_settings)
     alembic(settings, "downgrade", "base")
     return settings
+
+
+@pytest.fixture(scope="module")
+def committed_settings(test_settings: DatabaseSettings) -> DatabaseSettings:
+    """The migrations database, migrated once per module, for tests that really commit."""
+    settings = migrations_database(test_settings)
+    alembic(settings, "downgrade", "base")
+    alembic(settings, "upgrade", "head")
+    return settings
+
+
+@pytest.fixture
+async def committed_sessions(committed_settings: DatabaseSettings) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """A session factory on the committed database, with inbound_events empty."""
+    with connect(committed_settings) as connection:
+        connection.execute("TRUNCATE inbound_events")
+    engine = create_engine(committed_settings)
+    yield create_session_factory(engine)
+    await engine.dispose()
 
 
 @pytest.fixture

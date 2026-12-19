@@ -1,0 +1,25 @@
+{
+  "update_id": 100000007,
+  "my_chat_member": {
+    "chat": {
+      "id": 111111111,
+      "first_name": "Ana",
+      "type": "private"
+    },
+    "from": {
+      "id": 111111111,
+      "is_bot": false,
+      "first_name": "Ana"
+    },
+    "date": 1765000005,
+    "old_chat_member": {
+      "user": {"id": 7000000001, "is_bot": true, "first_name": "TallerBot demo", "username": "tallerbot_demo_bot"},
+      "status": "member"
+    },
+    "new_chat_member": {
+      "user": {"id": 7000000001, "is_bot": true, "first_name": "TallerBot demo", "username": "tallerbot_demo_bot"},
+      "status": "kicked",
+      "until_date": 0
+    }
+  }
+}

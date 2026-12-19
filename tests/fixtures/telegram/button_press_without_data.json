@@ -1,0 +1,23 @@
+{
+  "update_id": 100000008,
+  "callback_query": {
+    "id": "4772339183470000003",
+    "from": {
+      "id": 111111111,
+      "is_bot": false,
+      "first_name": "Ana"
+    },
+    "message": {
+      "message_id": 6,
+      "chat": {
+        "id": 111111111,
+        "first_name": "Ana",
+        "type": "private"
+      },
+      "date": 1765000001,
+      "text": "Recibido: hola"
+    },
+    "chat_instance": "-1000000000000000001",
+    "game_short_name": "juego"
+  }
+}

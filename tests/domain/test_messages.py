@@ -15,7 +15,7 @@ def message(**overrides) -> InboundMessage:
 
 
 def press(**overrides) -> ButtonPress:
-    fields = {"channel": "telegram", "chat_id": "42", "external_id": "b1", "data": "slot:1", "received_at": NOW}
+    fields = {"channel": "telegram", "chat_id": "42", "external_id": "b1", "message_id": "7", "data": "slot:1", "received_at": NOW}
     return ButtonPress(**{**fields, **overrides})
 
 
@@ -97,7 +97,21 @@ def test_message_is_immutable() -> None:
 
 
 def test_valid_press_is_created() -> None:
-    assert press().data == "slot:1"
+    p = press()
+    assert p.data == "slot:1"
+    assert p.message_id == "7"
+
+
+@pytest.mark.parametrize("value", ["", "   "])
+def test_press_blank_message_id_is_rejected(value) -> None:
+    with pytest.raises(ValidationError):
+        press(message_id=value)
+
+
+def test_press_without_message_id_is_rejected() -> None:
+    fields = {"channel": "telegram", "chat_id": "42", "external_id": "b1", "data": "slot:1", "received_at": NOW}
+    with pytest.raises(ValidationError):
+        ButtonPress(**fields)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("data", ["", "   ", "\n"])

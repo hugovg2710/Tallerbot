@@ -88,13 +88,18 @@ class InboundMessage(BaseModel):
 
 
 class ButtonPress(BaseModel):
-    """A press on an inline button, as the channel adapter hands it to the core."""
+    """A press on an inline button, as the channel adapter hands it to the core.
+
+    ``message_id`` is the message that carried the button: the core needs it to
+    remove the buttons or edit that message.
+    """
 
     model_config = ConfigDict(frozen=True)
 
     channel: Channel
     chat_id: Identifier
     external_id: Identifier
+    message_id: Identifier
     data: Identifier
     received_at: AwareDatetime
 

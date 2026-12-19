@@ -10,7 +10,7 @@ Revisa el cambio como un QA exigente y devuelve una lista numerada de:
 2. Contradicciones con el CLAUDE.md o con specs vigentes.
 3. Escenarios que faltan: errores, bordes, concurrencia, zona horaria.
 4. Requisitos sin forma clara de comprobarse (test o caso de eval).
-5. Tareas de más de 2 horas.
+
 
 Filtra antes de preguntar. Pregúntame solo si se cumplen las tres:
 - Las respuestas posibles darían un código o un test distinto.

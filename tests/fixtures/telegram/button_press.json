@@ -1,0 +1,44 @@
+{
+  "update_id": 100000002,
+  "callback_query": {
+    "id": "4772339183470000001",
+    "from": {
+      "id": 111111111,
+      "is_bot": false,
+      "first_name": "Ana",
+      "language_code": "es"
+    },
+    "message": {
+      "message_id": 6,
+      "from": {
+        "id": 7000000001,
+        "is_bot": true,
+        "first_name": "TallerBot demo",
+        "username": "tallerbot_demo_bot"
+      },
+      "chat": {
+        "id": 111111111,
+        "first_name": "Ana",
+        "type": "private"
+      },
+      "date": 1765000001,
+      "text": "Recibido: hola",
+      "reply_markup": {
+        "inline_keyboard": [
+          [
+            {
+              "text": "Opción 1",
+              "callback_data": "echo:1"
+            },
+            {
+              "text": "Opción 2",
+              "callback_data": "echo:2"
+            }
+          ]
+        ]
+      }
+    },
+    "chat_instance": "-1000000000000000001",
+    "data": "echo:1"
+  }
+}
